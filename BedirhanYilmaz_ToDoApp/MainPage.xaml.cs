@@ -8,11 +8,15 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
 
-        // a few sample items so the list is not empty when the app starts
-        FakeDb.AddToDo("Test1", DateTime.Now.AddDays(-1));
-        FakeDb.AddToDo("Test2", DateTime.Now.AddDays(1));
-        FakeDb.AddToDo("Test3", DateTime.Now);
+        // ilk açılışta birkaç örnek kayıt ekleyelim, eğer veritabanı boşsa
+        if (!FakeDb.Data.Any())
+        {
+            FakeDb.AddToDo("Test1", DateTime.Now.AddDays(-1));
+            FakeDb.AddToDo("Test2", DateTime.Now.AddDays(1));
+            FakeDb.AddToDo("Test3", DateTime.Now);
+        }
 
+        DueDate.Date = DateTime.Today;
         RefreshListView();
     }
 
@@ -21,14 +25,14 @@ public partial class MainPage : ContentPage
         var titleText = Title.Text?.Trim() ?? string.Empty;
         var dueDate = DueDate.Date;
 
-        // simple validation for title
+        // başlık için basit doğrulama
         if (string.IsNullOrWhiteSpace(titleText))
         {
             await DisplayAlert("Validation", "Please enter a title for the todo item.", "OK");
             return;
         }
 
-        // simple validation for due date
+        // son teslim tarihi için basit doğrulama
         if (dueDate < DateTime.Today)
         {
             await DisplayAlert("Validation", "Due date cannot be in the past.", "OK");
@@ -46,7 +50,6 @@ public partial class MainPage : ContentPage
     private void RefreshListView()
     {
         TasksListView.ItemsSource = null;
-
         TasksListView.ItemsSource = FakeDb.Data
             .Where(x => !x.IsComplete ||
                         (x.IsComplete && x.DueDate > DateTime.Now.AddDays(-1)))

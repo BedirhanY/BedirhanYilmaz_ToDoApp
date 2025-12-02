@@ -1,14 +1,17 @@
-﻿namespace CetTodoApp.Data;
+﻿using SQLite;
+
+namespace CetTodoApp.Data;
 
 public class TodoItem
 {
+    [PrimaryKey, AutoIncrement]
     public int Id { get; set; }
     public string? Title { get; set; }
     public DateTime DueDate { get; set; }
     public DateTime CreatedDate { get; set; }
     public bool IsComplete { get; set; }
 
-    // simple helper that we can use in XAML triggers
+    // basit bir yardımcı özellik: tamamlanmamış ve tarihi geçmiş olanlar için
     public bool IsOverdue => !IsComplete && DueDate.Date < DateTime.Now.Date;
 
     public TodoItem()
